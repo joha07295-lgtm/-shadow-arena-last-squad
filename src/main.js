@@ -5,7 +5,7 @@ const root=document.querySelector('#root');
 root.innerHTML=`
 <div class="hud">
  <div class="top"><div class="brand"><span>SHADOW</span> ARENA <small>LAST SQUAD</small></div><div class="stats"><b id="alive">10</b><small>ALIVE</small><span class="kills">KILLS <strong id="kills">0</strong></span></div><div class="zone">SAFE ZONE <b id="zone">100%</b></div></div>
- <div class="bars"><div>HP <span id="hp">100</span><i><em id="hpbar"></em></i></div><div>ARMOR <span id="armor">50</span><i><em id="armorbar"></em></i></div><div class="ammo">AMMO <b id="ammo">30</b> / 120</div></div>
+ <div class="bars"><div>HP <span id="hp">100</span><i><em id="hpbar"></em></i></div><div>ARMOR <span id="armor">50</span><i><em id="armorbar"></em></i></div><div class="ammo">AMMO <b id="ammo">30 / 120</b></div></div>
  <div class="center-msg" id="message">ELIMINATE THE ENEMY SQUAD</div>
  <div class="bottom"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button id="reload">RELOAD</button><button id="sprint">SPRINT</button><button id="fire">FIRE</button></div></div>
  <div class="aimstick" id="aimstick"><div class="aimknob" id="aimknob"></div><small>AIM</small></div><div class="crosshair">+</div><div class="hint">DRAG LEFT TO MOVE · TAP FIRE TO SHOOT</div>
