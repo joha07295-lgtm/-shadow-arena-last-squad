@@ -15,3 +15,5 @@
 .actions #wall{border-color:#6fe4ff;background:#12465bdb}.actions #skill{border-color:#c39cff;background:#38234fdb}.actions #wall:active,.actions #skill:active{filter:brightness(1.4)}
 @media(max-width:480px){.actions #wall,.actions #skill{min-width:46px;padding:9px 4px;font-size:8px}}
 .actions #grenade{border-color:#f0c47a;background:#514020dd}.actions #grenade:active{filter:brightness(1.45)}@media(max-width:480px){.actions #grenade{min-width:46px;padding:9px 4px;font-size:8px}}.actions #smoke{border-color:#c3cbd2;background:#38434ddd}.actions #smoke:active{filter:brightness(1.45)}@media(max-width:480px){.actions #smoke{min-width:46px;padding:9px 4px;font-size:8px}}
+
+.flash-overlay{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s ease}.flash-overlay.flash-active{opacity:.94}#flash{border-color:#f3e8a6;color:#fff4c5}
