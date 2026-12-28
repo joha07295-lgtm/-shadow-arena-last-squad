@@ -23,3 +23,5 @@
 .actions #quest{border-color:#ffe17b;background:#584619e8;color:#fff2b5}
 .match-panel span:nth-child(4){color:#ffe17b}
 @media(max-width:480px){.actions #quest{min-width:46px;padding:9px 4px;font-size:8px}.match-panel span:nth-child(4){font-size:7px;padding:5px 5px}}
+
+#weather{padding:6px 9px;border:1px solid #8ddfff88;border-radius:7px;background:#102b3ac9;color:#bceeff;font-size:9px;font-weight:900;letter-spacing:.7px}.actions #flight{border-color:#79eaff;background:#12465bdb;color:#c7f8ff}@media(max-width:480px){#weather{font-size:7px;padding:5px 5px}.actions #flight{min-width:46px;padding:9px 4px;font-size:8px}}
