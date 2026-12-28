@@ -30,6 +30,30 @@ for(let i=0;i<34;i++){const x=(Math.random()-.5)*90,z=(Math.random()-.5)*90;if(M
 trunks.count=treeCount;leaves.count=treeCount;scene.add(trunks,leaves);
 const rockGeo=new THREE.DodecahedronGeometry(.8,0),rocks=new THREE.InstancedMesh(rockGeo,new THREE.MeshStandardMaterial({color:0x62665f,roughness:1}),24);let rockCount=0;
 for(let i=0;i<24;i++){const x=(Math.random()-.5)*82,z=(Math.random()-.5)*82;if(Math.abs(x)<8&&Math.abs(z)<8)continue;dummy.position.set(x,.45,z);dummy.rotation.set(Math.random(),Math.random(),Math.random());dummy.scale.set(.7+Math.random(),.4+Math.random()*.5,.7+Math.random());dummy.updateMatrix();rocks.setMatrixAt(rockCount++,dummy.matrix);}rocks.count=rockCount;scene.add(rocks);
+// Four compact combat compounds create recognizable POIs and real line-of-sight cover.
+function addCompound(cx,cz,variant){
+ const wallColors=[0x756b58,0x626d70,0x79634d,0x5e6858],wallMat=wallColors[variant%wallColors.length];
+ const w=8,h=3.4,d=7,t=.42;
+ const addWall=(x,z,sx,sz)=>{const m=box(x,h/2,z,sx,h,sz,wallMat);coverObjects.push(m);};
+ addWall(cx-w/2,cz,w*0+ t,d);addWall(cx+w/2,cz,t,d);
+ addWall(cx,cz-d/2,w,t);
+ // Front wall has a central doorway.
+ addWall(cx-w*.34,cz+d/2,w*.32,t);addWall(cx+w*.34,cz+d/2,w*.32,t);
+ const lintel=box(cx, h-.28, cz+d/2, w*.36,.56,t);coverObjects.push(lintel);
+ const floor=box(cx,-.08,cz,w,.16,d,0x77766a);
+ const roof=box(cx,h+.12,cz,w+.5,.35,d+.5,[0x343a40,0x4b3931,0x3b4540,0x424044][variant%4]);
+ roof.rotation.y=variant*.18;
+ for(const side of [-1,1]){
+  const pane=box(cx+side*1.45,1.95,cz-d/2-.012,1.25,1.05,.035,0x263c48);
+  pane.material.transparent=true;pane.material.opacity=.82;
+  const frontPane=box(cx+side*2.15,1.95,cz+d/2+.015,.95,1.05,.035,0x263c48);
+  frontPane.material.transparent=true;frontPane.material.opacity=.82;
+ }
+ const sign=box(cx,h+.34,cz+d/2,.95,.12,.08,[0x45b9d5,0xd6a34e,0x7e9c75,0xa17db9][variant%4]);
+ sign.material.emissive.setHex([0x12303a,0x33220b,0x172719,0x25132f][variant%4]);
+ return {floor,roof};
+}
+[[-22,-22,0],[23,-24,1],[-24,23,2],[24,22,3]].forEach(([x,z,v])=>addCompound(x,z,v));
 const ring=new THREE.Mesh(new THREE.RingGeometry(27.5,28,128),new THREE.MeshBasicMaterial({color:0x45c9ff,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;scene.add(ring);
 function fighter(color){const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color,roughness:.72,metalness:.05});const dark=new THREE.MeshStandardMaterial({color:0x20272a,roughness:.8});const skin=new THREE.MeshStandardMaterial({color:0xb9825d,roughness:.9});const vest=new THREE.MeshStandardMaterial({color:0x303b38,roughness:1});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.62,5,10),mat);body.position.y=1.12;body.castShadow=true;g.add(body);const chest=new THREE.Mesh(new THREE.BoxGeometry(.58,.48,.25),vest);chest.position.set(0,1.22,-.08);g.add(chest);const head=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),skin);head.position.y=1.78;g.add(head);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.255,14,10,0,Math.PI*2,0,Math.PI*.58),new THREE.MeshStandardMaterial({color:0x34483c,roughness:1}));helmet.position.y=1.88;g.add(helmet);for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.48,4,7),mat);arm.position.set(side*.43,1.2,-.02);arm.rotation.z=side*.18;g.add(arm);const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.48,4,7),dark);leg.position.set(side*.18,.43,0);g.add(leg);const boot=new THREE.Mesh(new THREE.BoxGeometry(.25,.16,.38),dark);boot.position.set(side*.18,.12,-.08);g.add(boot);}const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.22),vest);pack.position.set(0,1.2,.31);g.add(pack);const gun=new THREE.Group();gun.position.set(.36,1.3,-.08);g.add(gun);g.userData.weaponMount=gun;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(g);return g;}
 const player=fighter(0x2678db);player.position.set(0,0,0);
