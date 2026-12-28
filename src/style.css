@@ -7,3 +7,5 @@
 
 #minimap{position:absolute;top:88px;right:12px;width:108px;height:108px;border-radius:50%;border:1px solid #a9d9e866;background:#07111acc;box-shadow:0 3px 16px #0008;pointer-events:none}
 @media(max-width:480px){#minimap{top:104px;right:8px;width:88px;height:88px}}
+
+.match-panel{position:absolute;top:78px;left:14px;display:flex;gap:7px;pointer-events:none}.match-panel span{padding:6px 9px;border:1px solid #58718488;border-radius:7px;background:#091521c9;color:#d9f6ff;font-size:9px;font-weight:900;letter-spacing:.7px}.match-panel span:nth-child(2){color:#ffd36c}.match-panel span:nth-child(3){color:#8be5ad}.killfeed{position:absolute;top:132px;left:14px;max-width:70%;padding:5px 8px;border-radius:6px;background:#07121bbd;color:#ffd58b;font-size:9px;font-weight:900;letter-spacing:.5px;pointer-events:none;text-shadow:0 1px 3px #000}@media(max-width:480px){.match-panel{top:88px;left:8px;gap:4px}.match-panel span{font-size:8px;padding:5px 6px}.killfeed{top:124px;left:8px;font-size:8px}}
