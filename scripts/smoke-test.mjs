@@ -25,6 +25,7 @@ assert.ok(source.includes("head.userData.hitZone='head'"), 'Enemy head mesh must
 assert.ok(source.includes("body.userData.hitZone='body'"), 'Enemy body mesh must have a body hitbox');
 assert.ok(source.includes('function raycastEnemyHit(start,direction,range)'), 'Player shots must use precise enemy mesh raycasts');
 assert.ok(source.includes("enemyHit.zone==='head'?2.2"), 'Headshots must apply a distinct damage multiplier');
+assert.ok(source.includes('aimPitch=THREE.MathUtils.clamp(-aim.y*.34,-.34,.34)'), 'Vertical aim input must allow players to line up headshots');
 assert.ok(source.includes('g.traverse(o=>{if(o.isMesh)o.userData.combatEnemy=enemy;})'), 'Enemy hit meshes must resolve back to their owning enemy');
 assert.ok(source.includes('killStreakRewarded=0'), 'Kill streak reward milestones must reset for each new match');
 for (const milestone of ['at:2,bonus:20', 'at:4,bonus:40', 'at:6,bonus:70', 'at:9,bonus:120']) {
