@@ -31,3 +31,13 @@
 .feed-entry{padding:2px 0;animation:feed-in .18s ease-out}
 @keyframes damage-pop{0%{opacity:0;transform:translate(-50%,-15%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}100%{opacity:0;transform:translate(-50%,-145%) scale(.92)}}
 @keyframes feed-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+
+
+/* Tactical mobile control tray: keeps the battlefield visible while preserving every action. */
+.bottom{align-items:flex-end;gap:12px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:end;align-items:stretch;width:min(66vw,390px);max-height:38vh;overflow-y:auto;overflow-x:hidden;padding:8px;border:1px solid #7bbbd35c;border-radius:14px;background:linear-gradient(155deg,#0b1925eF,#07101bdc);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px #0008;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b8ba5 transparent}
+.actions button{width:100%;min-width:0;min-height:36px;padding:8px 5px;border-radius:8px;font-size:9px;line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.actions #fire{grid-column:1/-1;min-height:48px;padding:12px;font-size:14px;letter-spacing:1.5px}
+@media(min-width:700px){.actions{grid-template-columns:repeat(4,minmax(0,1fr));width:min(54vw,470px);max-height:42vh;gap:7px}.actions button{min-height:40px;font-size:10px}.actions #fire{grid-column:1/-1}}
+@media(max-width:480px){.bottom{gap:7px;padding-left:7px;padding-right:7px}.stick{flex:0 0 88px;width:88px;height:88px}.knob{left:20px;top:20px}.actions{width:min(68vw,300px);max-height:36vh;gap:4px;padding:6px;border-radius:11px}.actions button{min-height:34px;padding:7px 3px;font-size:8px}.actions #fire{min-height:44px;padding:10px;font-size:12px}.actions #wall,.actions #skill,.actions #grenade,.actions #smoke,.actions #quest,.actions #flight{min-width:0;padding:7px 3px;font-size:8px}}
+@media(max-height:620px){.actions{max-height:31vh}.aimstick{bottom:calc(env(safe-area-inset-bottom) + 110px)}.bottom{bottom:calc(env(safe-area-inset-bottom) + 10px)}}
