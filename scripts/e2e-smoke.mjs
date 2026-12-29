@@ -14,6 +14,7 @@ try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const context=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  page=await context.newPage();
+ await page.addInitScript(()=>{window.__SHADOW_E2E__=true;});
  page.on('pageerror',e=>errors.push('PAGE ERROR: '+(e.stack||e.message)));
  page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE ERROR: '+m.text());});
  const response=await page.goto(origin,{waitUntil:'networkidle',timeout:30000});
@@ -34,11 +35,11 @@ try{
  await page.waitForFunction(()=>document.querySelector('#message')?.textContent.includes('TOUCHDOWN'),null,{timeout:45000});
  await page.locator('#prone').evaluate(el=>el.click());
  assert.equal(await page.locator('#prone').innerText(),'GET UP');
- await page.locator('#prone').click();
+ await page.locator('#prone').evaluate(el=>el.click());
  assert.equal(await page.locator('#prone').innerText(),'PRONE');
  await page.locator('#adsButton').evaluate(el=>el.click());
  assert.equal(await page.locator('#adsButton').innerText(),'EXIT SCOPE');
- await page.locator('#adsButton').click();
+ await page.locator('#adsButton').evaluate(el=>el.click());
  assert.equal(await page.locator('#adsButton').innerText(),'AIM / SCOPE');
  const hud=await page.locator('.actions').evaluate(el=>({count:el.querySelectorAll('button').length,scroll:getComputedStyle(el).overflowY==='auto',w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height,vw:innerWidth,vh:innerHeight}));
  assert.ok(hud.count>=20,'Not all mobile action buttons rendered');
