@@ -22,6 +22,8 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm install
+      - name: Run source and control smoke tests
+        run: npm test
       - name: Build web game
         run: npm run build
       - name: Generate Android project
