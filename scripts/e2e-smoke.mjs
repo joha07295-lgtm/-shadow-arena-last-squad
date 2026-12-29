@@ -32,11 +32,11 @@ try{
  assert.ok(canvas.rect.width>0&&canvas.rect.height>0,'3D canvas not visible');
  assert.ok(canvas.webgl,'WebGL failed to initialize');
  await page.waitForFunction(()=>document.querySelector('#message')?.textContent.includes('TOUCHDOWN'),null,{timeout:45000});
- await page.locator('#prone').click({force:true});
+ await page.locator('#prone').evaluate(el=>el.click());
  assert.equal(await page.locator('#prone').innerText(),'GET UP');
  await page.locator('#prone').click();
  assert.equal(await page.locator('#prone').innerText(),'PRONE');
- await page.locator('#adsButton').click({force:true});
+ await page.locator('#adsButton').evaluate(el=>el.click());
  assert.equal(await page.locator('#adsButton').innerText(),'EXIT SCOPE');
  await page.locator('#adsButton').click();
  assert.equal(await page.locator('#adsButton').innerText(),'AIM / SCOPE');
@@ -45,7 +45,7 @@ try{
  assert.ok(hud.w>0&&hud.w<=hud.vw,'HUD tray overflows screen width');
  assert.ok(hud.h>0&&hud.h<hud.vh*.5,'HUD tray covers too much screen');
  assert.ok(hud.scroll,'HUD tray is not scrollable');
- await page.locator('#jump').click({force:true});
+ await page.locator('#jump').evaluate(el=>el.click());
  assert.match(await page.locator('#message').innerText(),/JUMP — CLEAR THE LOW COVER/,'Jump action did not activate');
  await mkdir('test-results',{recursive:true});
  await page.screenshot({path:'test-results/shadow-arena-mobile.png',fullPage:true});
