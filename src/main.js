@@ -111,6 +111,56 @@ function damageStructure(m,amount){
  }
 }
 [[-22,-22,0],[23,-24,1],[-24,23,2],[24,22,3]].forEach(([x,z,v])=>addCompound(x,z,v));
+
+// CC0 arena environment pack: real 3D POI buildings and connected asphalt roads.
+const arenaAssetLoader=new GLTFLoader();
+function loadArenaModel(url,position,target,kind='building',rotationY=0){
+ arenaAssetLoader.load(url,gltf=>{
+  const model=gltf.scene;
+  model.rotation.y=rotationY;
+  model.updateMatrixWorld(true);
+  const original=new THREE.Box3().setFromObject(model);
+  const size=original.getSize(new THREE.Vector3());
+  const center=original.getCenter(new THREE.Vector3());
+  if(size.x<.001||size.y<.001||size.z<.001)return;
+  if(kind==='road'){
+   model.scale.set(target.x/size.x,Math.min(target.x/size.x,target.z/size.z),target.z/size.z);
+  }else{
+   const scale=Math.min(target.x/size.x,target.z/size.z);
+   model.scale.setScalar(scale);
+  }
+  model.updateMatrixWorld(true);
+  const fitted=new THREE.Box3().setFromObject(model);
+  const fittedCenter=fitted.getCenter(new THREE.Vector3());
+  model.position.x+=position.x-fittedCenter.x;
+  model.position.z+=position.z-fittedCenter.z;
+  model.position.y+=-fitted.min.y;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  scene.add(model);
+  const finalBounds=new THREE.Box3().setFromObject(model);
+  const colliderSize=finalBounds.getSize(new THREE.Vector3());
+  const colliderCenter=finalBounds.getCenter(new THREE.Vector3());
+  if(kind==='building'){
+   const collider=new THREE.Mesh(new THREE.BoxGeometry(Math.max(1,colliderSize.x*.82),Math.max(1,colliderSize.y),Math.max(1,colliderSize.z*.82)),new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false}));
+   collider.position.copy(colliderCenter);
+   scene.add(collider);
+   coverObjects.push(collider);
+  }
+ },undefined,()=>{$('message').textContent='ARENA ASSET LOAD FAILED — CORE MAP ACTIVE';});
+}
+const poiBuildings=[
+ ['/assets/arena/building-commercial-a.glb',-16,-16],
+ ['/assets/arena/building-commercial-b.glb',16,-16],
+ ['/assets/arena/building-industrial-a.glb',-16,16],
+ ['/assets/arena/building-industrial-b.glb',16,16]
+];
+poiBuildings.forEach(([url,x,z])=>loadArenaModel(url,new THREE.Vector3(x,0,z),{x:7.5,z:7.5},'building'));
+loadArenaModel('/assets/arena/road-crossroad.glb',new THREE.Vector3(0,0,0),{x:12,z:12},'road');
+loadArenaModel('/assets/arena/road-straight.glb',new THREE.Vector3(-18,0,0),{x:24,z:6},'road');
+loadArenaModel('/assets/arena/road-straight.glb',new THREE.Vector3(18,0,0),{x:24,z:6},'road');
+loadArenaModel('/assets/arena/road-straight.glb',new THREE.Vector3(0,0,-18),{x:24,z:6},'road',Math.PI/2);
+loadArenaModel('/assets/arena/road-straight.glb',new THREE.Vector3(0,0,18),{x:24,z:6},'road',Math.PI/2);
+
 const ring=new THREE.Mesh(new THREE.RingGeometry(27.5,28,128),new THREE.MeshBasicMaterial({color:0x45c9ff,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;scene.add(ring);
 // CC0 Quaternius soldier asset: keep the original primitive combat hit volumes invisible for precise raycasts.
 const soldierLoader=new GLTFLoader();
