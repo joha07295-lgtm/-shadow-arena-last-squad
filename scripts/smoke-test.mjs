@@ -1,0 +1,31 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const source = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+
+const executable = source.replace(/^import .*;.*$/gm, '');
+assert.doesNotThrow(() => new Function(executable), 'main.js must parse after bundler imports are removed');
+
+const declaredIds = new Set([
+  ...[...source.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]),
+  ...[...source.matchAll(/\\.id\\s*=\\s*['"]([^'"]+)['"]/g)].map(m => m[1])
+]);
+const queriedIds = new Set([...source.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m => m[1]));
+const missing = [...queriedIds].filter(id => !declaredIds.has(id));
+assert.deepEqual(missing, [], 'Every $() DOM reference must resolve to a declared or dynamically assigned element ID');
+
+const staticButtons = [...source.matchAll(/<button\\s+id=["']([^"']+)["']/g)].map(m => m[1]);
+const unreferencedButtons = staticButtons.filter(id => !queriedIds.has(id));
+assert.deepEqual(unreferencedButtons, [], 'Every static HUD button must be discoverable by the game code');
+
+for (const feature of ['PRONE', 'FIRE', 'RELOAD', 'CROUCH', 'SPRINT', 'PING TARGET', 'QUEST']) {
+  assert.ok(source.includes(feature), 'Expected control/feature missing: ' + feature);
+}
+assert.match(css, /\\.actions\\s*\\{[^}]*overflow-y:auto/s, 'Mobile action tray must remain scrollable');
+assert.match(css, /max-height:\\s*38vh/, 'Action tray must be height-limited');
+
+console.log('PASS: JavaScript syntax');
+console.log('PASS: ' + queriedIds.size + ' DOM references resolve');
+console.log('PASS: ' + staticButtons.length + ' static HUD buttons are referenced');
+console.log('PASS: key controls and scrollable mobile HUD are present');
