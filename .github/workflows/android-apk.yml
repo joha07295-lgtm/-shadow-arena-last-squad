@@ -22,6 +22,20 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: npm install
+      - name: Fetch CC0 character asset
+        uses: actions/checkout@v4
+        with:
+          repository: Touhid-HZ/shooter-asset-library
+          ref: main
+          path: vendor/shooter-asset-library
+          persist-credentials: false
+      - name: Bundle offline 3D character asset
+        run: |
+          mkdir -p public/assets/characters
+          cp vendor/shooter-asset-library/assets/characters/q-toonshooter-character-soldier.glb public/assets/characters/shadow-soldier.glb
+          cp vendor/shooter-asset-library/LICENSE public/assets/characters/ASSET-LICENSE.txt
+          test -s public/assets/characters/shadow-soldier.glb
+          ls -lh public/assets/characters/
       - name: Run source and control smoke tests
         run: npm test
       - name: Install Chromium for browser tests
