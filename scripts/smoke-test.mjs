@@ -25,6 +25,10 @@ assert.ok(source.includes("head.userData.hitZone='head'"), 'Enemy head mesh must
 assert.ok(source.includes("body.userData.hitZone='body'"), 'Enemy body mesh must have a body hitbox');
 assert.ok(source.includes('function raycastEnemyHit(start,direction,range)'), 'Player shots must use precise enemy mesh raycasts');
 assert.ok(source.includes("enemyHit.zone==='head'?2.2"), 'Headshots must apply a distinct damage multiplier');
+assert.ok(source.includes("function damageEnemy(e,d,zone='body')"), 'Damage reactions must receive the actual hit zone');
+assert.ok(source.includes("e.hitPush=knockback.normalize().multiplyScalar(zone==='head'?3.4"), 'Hits must create zone-sensitive physical stagger');
+assert.ok(source.includes("e.g.userData.head.rotation.x"), 'Headshots must trigger a visible head reaction');
+assert.ok(source.includes("const hitArm=flinch&&e.hitZone==='limb'"), 'Limb hits must trigger a localized arm reaction');
 assert.ok(source.includes('aimPitch=THREE.MathUtils.clamp(-aim.y*.34,-.34,.34)'), 'Vertical aim input must allow players to line up headshots');
 assert.ok(source.includes('g.traverse(o=>{if(o.isMesh)o.userData.combatEnemy=enemy;})'), 'Enemy hit meshes must resolve back to their owning enemy');
 assert.ok(source.includes('killStreakRewarded=0'), 'Kill streak reward milestones must reset for each new match');
