@@ -165,7 +165,24 @@ for(let i=smokeClouds.length-1;i>=0;i--){const c=smokeClouds[i];c.life-=dt;const
 zoneTick+=dt;if(zoneTick>12){zoneTick=0;zone=Math.max(9,zone-2);ring.scale.set(zone/28,zone/28,1);$('message').textContent='SAFE ZONE IS SHRINKING';setTimeout(()=>{if(!gameOver)$('message').textContent='ELIMINATE THE ENEMY SQUAD';},1800);}
 if(Math.hypot(player.position.x-zoneCenterX,player.position.z-zoneCenterZ)>zone){hp=Math.max(0,hp-10*dt);if(hp<=0)end(false);updateHud();}
 }
-if(firing)shoot();drawMinimap();const forward=new THREE.Vector3(0,0,1).applyQuaternion(player.quaternion);const desired=player.position.clone().add(new THREE.Vector3(0,7,0)).addScaledVector(forward,11);camera.position.lerp(desired,.12);const recoil=player.userData.recoil||0;if(recoil>0){camera.position.y+=recoil;player.userData.recoil=Math.max(0,recoil-dt*.8);}camera.lookAt(player.position.x,player.position.y+1.3,player.position.z);renderer.render(scene,camera);}
+if(firing)shoot();drawMinimap();const forward=new THREE.Vector3(0,0,1).applyQuaternion(player.quaternion);const zoomTarget=aimDownSights?(attachmentIndex===2?25:attachmentIndex===1?43:52):65;camera.fov=THREE.MathUtils.lerp(camera.fov,zoomTarget,Math.min(1,dt*8));camera.updateProjectionMatrix();const followDistance=aimDownSights?(attachmentIndex===2?6.2:7.5):11;const desired=player.position.clone().add(new THREE.Vector3(0,aimDownSights?4.6:7,0)).addScaledVector(forward,followDistance);camera.position.lerp(desired,.16);const recoil=player.userData.recoil||0;if(recoil>0){camera.position.y+=recoil;player.userData.recoil=Math.max(0,recoil-dt*.8);}camera.lookAt(player.position.x,player.position.y+1.3,player.position.z);renderer.render(scene,camera);}
+
+
+/* SHADOW_ADS_V1 */
+let aimDownSights=false;
+const adsStyle=document.createElement('style');adsStyle.textContent=`
+#adsReticle{position:fixed;inset:0;z-index:15;pointer-events:none;display:none;align-items:center;justify-content:center}
+#adsReticle .scope-ring{width:min(62vw,310px);aspect-ratio:1;border:2px solid rgba(190,235,255,.78);border-radius:50%;box-shadow:0 0 0 100vmax rgba(0,0,0,.34),0 0 20px #53cfff77;position:relative}
+#adsReticle .scope-ring:before,#adsReticle .scope-ring:after{content:"";position:absolute;background:#d7f4ff;opacity:.85}
+#adsReticle .scope-ring:before{width:1px;height:100%;left:50%;top:0}
+#adsReticle .scope-ring:after{height:1px;width:100%;left:0;top:50%}
+#adsReticle .scope-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#ff554d;transform:translate(-50%,-50%);box-shadow:0 0 8px #ff554d}
+#adsReticle .scope-label{position:absolute;bottom:-28px;width:100%;text-align:center;color:#d8f3ff;font:700 10px Arial;letter-spacing:.18em;text-shadow:0 1px 5px #000}
+`;document.head.appendChild(adsStyle);
+const adsReticle=document.createElement('div');adsReticle.id='adsReticle';adsReticle.innerHTML='<div class="scope-ring"><i class="scope-dot"></i><div class="scope-label" id="scopeLabel">TACTICAL AIM</div></div>';document.body.appendChild(adsReticle);
+const adsButton=document.createElement('button');adsButton.id='adsButton';adsButton.textContent='AIM / SCOPE';document.querySelector('.actions').appendChild(adsButton);
+function setAds(value){aimDownSights=value;adsReticle.style.display=value?'flex':'none';adsButton.textContent=value?'EXIT SCOPE':'AIM / SCOPE';$('scopeLabel').textContent=attachmentIndex===2?'4X OPTIC — PRECISION':attachmentIndex===1?'RED DOT — AIM':'TACTICAL AIM';if(value&& (driving||helicopterPilot||gameOver)){aimDownSights=false;adsReticle.style.display='none';adsButton.textContent='AIM / SCOPE';$('message').textContent='AIM UNAVAILABLE';}}
+adsButton.onclick=()=>setAds(!aimDownSights);
 
 /* SHADOW_LOBBY_V1 */
 let gameStarted=false,lobbyLoadout=0;
@@ -203,5 +220,5 @@ refreshLobby();
 $('lobbyOutfit').onclick=()=>{characterStyleIndex=(characterStyleIndex+1)%characterStyles.length;localStorage.setItem('shadowArenaCharacter',String(characterStyleIndex));applyCharacterStyle();refreshLobby();};
 const lobbyLoadoutInfo=['Balanced rifle setup for flexible squad fights. Collect attachments and supplies in the arena.','Fast SMG setup for aggressive close-range engagements.','Long-range precision setup with 4X optic and extended magazine.'];
 lobbyRoot.querySelectorAll('[data-loadout]').forEach(btn=>btn.onclick=()=>{lobbyLoadout=Number(btn.dataset.loadout);lobbyRoot.querySelectorAll('[data-loadout]').forEach(b=>b.classList.toggle('selected',b===btn));$('lobbyLoadoutInfo').textContent=lobbyLoadoutInfo[lobbyLoadout];});
-$('lobbyDeploy').onclick=()=>{const selected=[0,1,3][lobbyLoadout];equipWeapon(selected);if(lobbyLoadout===2){attachmentIndex=2;buildWeapon();}else if(lobbyLoadout===1){attachmentIndex=1;buildWeapon();}else{attachmentIndex=0;buildWeapon();}gameStarted=true;lobbyRoot.style.display='none';$('message').textContent='DEPLOYED — SURVIVE THE LAST SQUAD';};
+$('lobbyDeploy').onclick=()=>{const selected=[0,1,3][lobbyLoadout];setAds(false);equipWeapon(selected);if(lobbyLoadout===2){attachmentIndex=2;buildWeapon();}else if(lobbyLoadout===1){attachmentIndex=1;buildWeapon();}else{attachmentIndex=0;buildWeapon();}setAds(false);gameStarted=true;lobbyRoot.style.display='none';$('message').textContent='DEPLOYED — SURVIVE THE LAST SQUAD';};
 requestAnimationFrame(animate);$('coins').textContent='COINS '+credits;addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});updateHud();updateGrowthHud();
