@@ -19,6 +19,10 @@ const staticButtons = [...source.matchAll(/<button\s+id=["']([^"']+)["']/g)].map
 const unreferencedButtons = staticButtons.filter(id => !queriedIds.has(id));
 assert.deepEqual(unreferencedButtons, [], 'Every static HUD button must be discoverable by the game code');
 
+assert.ok(source.includes('killStreakRewarded=0'), 'Kill streak reward milestones must reset for each new match');
+for (const milestone of ['at:2,bonus:20', 'at:4,bonus:40', 'at:6,bonus:70', 'at:9,bonus:120']) {
+  assert.ok(source.includes(milestone), 'Missing kill streak milestone: ' + milestone);
+}
 for (const feature of ['PRONE', 'FIRE', 'RELOAD', 'CROUCH', 'SPRINT', 'PING TARGET', 'QUEST']) {
   assert.ok(source.includes(feature), 'Expected control/feature missing: ' + feature);
 }
