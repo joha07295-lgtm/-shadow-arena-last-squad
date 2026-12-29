@@ -25,3 +25,9 @@
 @media(max-width:480px){.actions #quest{min-width:46px;padding:9px 4px;font-size:8px}.match-panel span:nth-child(4){font-size:7px;padding:5px 5px}}
 
 #weather{padding:6px 9px;border:1px solid #8ddfff88;border-radius:7px;background:#102b3ac9;color:#bceeff;font-size:9px;font-weight:900;letter-spacing:.7px}.actions #flight{border-color:#79eaff;background:#12465bdb;color:#c7f8ff}@media(max-width:480px){#weather{font-size:7px;padding:5px 5px}.actions #flight{min-width:46px;padding:9px 4px;font-size:8px}}
+
+#damageNumbers{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.damage-number{position:absolute;transform:translate(-50%,-50%);color:#fff3a8;font-size:19px;font-weight:1000;letter-spacing:.4px;text-shadow:0 2px 4px #000,0 0 10px #ff8b32;animation:damage-pop .82s ease-out forwards;white-space:nowrap}
+.feed-entry{padding:2px 0;animation:feed-in .18s ease-out}
+@keyframes damage-pop{0%{opacity:0;transform:translate(-50%,-15%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.18)}100%{opacity:0;transform:translate(-50%,-145%) scale(.92)}}
+@keyframes feed-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
