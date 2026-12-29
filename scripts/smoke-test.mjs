@@ -51,3 +51,16 @@ assert.match(source,/GLTFLoader/);
 assert.match(source,/cloneSkeleton/);
 assert.match(source,/shadow-soldier\.glb/);
 assert.match(source,/characterMixers\.update|mixer\.update\(dt\)/);
+
+
+// CC0 3D arena models are loaded from bundled local assets for offline play.
+for (const asset of [
+  'building-commercial-a.glb',
+  'building-commercial-b.glb',
+  'building-industrial-a.glb',
+  'building-industrial-b.glb',
+  'road-crossroad.glb',
+  'road-straight.glb'
+]) assert.ok(source.includes(asset), 'Missing arena asset integration: ' + asset);
+assert.ok(source.includes('function loadArenaModel('), '3D arena models need a common loader');
+assert.ok(source.includes('coverObjects.push(collider)'), 'Building models must participate in player collision');
