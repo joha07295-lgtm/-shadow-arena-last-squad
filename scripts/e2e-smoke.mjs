@@ -4,17 +4,18 @@ import { mkdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 const port=4173, origin='http://127.0.0.1:'+port;
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port',String(port),'--strictPort'],{stdio:'ignore',env:{...process.env,CI:'1'}});
-let browser;
+let browser, page;
 const errors=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 try{
  let ready=false;
  for(let i=0;i<50;i++){try{const r=await fetch(origin);if(r.ok){ready=true;break;}}catch{}await sleep(300);}
  assert.ok(ready,'Vite server failed to start');
- browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+ browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const context=await browser.newContext({viewport:{width:390,height:844},screen:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
- const page=await context.newPage();
- page.on('pageerror',e=>errors.push(e.stack||e.message));
+ page=await context.newPage();
+ page.on('pageerror',e=>errors.push('PAGE ERROR: '+(e.stack||e.message)));
+ page.on('console',m=>{if(m.type()==='error')errors.push('CONSOLE ERROR: '+m.text());});
  const response=await page.goto(origin,{waitUntil:'networkidle',timeout:30000});
  assert.equal(response.status(),200);
  await page.locator('#shadowLobby').waitFor({state:'visible',timeout:15000});
@@ -61,5 +62,5 @@ try{
  console.log('PASS: prone and ADS controls');
  console.log('PASS: '+hud.count+' HUD buttons, mobile sizing and scrolling');
  console.log('PASS: desktop lobby responsiveness and no uncaught JS errors');
-}catch(e){console.error(e);process.exitCode=1;}
+}catch(e){console.error(e);console.error('BROWSER DIAGNOSTICS:',errors);if(page){try{await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/shadow-arena-failure.png',fullPage:true});console.error('PAGE BODY:',(await page.locator('body').innerText()).slice(0,3000));}catch{}}process.exitCode=1;}
 finally{if(browser)await browser.close();server.kill('SIGTERM');}
