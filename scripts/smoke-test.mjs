@@ -19,6 +19,8 @@ const staticButtons = [...source.matchAll(/<button\s+id=["']([^"']+)["']/g)].map
 const unreferencedButtons = staticButtons.filter(id => !queriedIds.has(id));
 assert.deepEqual(unreferencedButtons, [], 'Every static HUD button must be discoverable by the game code');
 
+assert.ok(source.includes('function dropEnemyLoot(enemy)'), 'Enemy eliminations must be able to spawn supply drops');
+assert.ok(source.includes('dropEnemyLoot(e);alive--;kills++;'), 'Enemy loot drop must be connected to the elimination flow');
 assert.ok(source.includes('killStreakRewarded=0'), 'Kill streak reward milestones must reset for each new match');
 for (const milestone of ['at:2,bonus:20', 'at:4,bonus:40', 'at:6,bonus:70', 'at:9,bonus:120']) {
   assert.ok(source.includes(milestone), 'Missing kill streak milestone: ' + milestone);
