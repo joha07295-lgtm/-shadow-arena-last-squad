@@ -32,7 +32,7 @@ try{
  assert.ok(canvas.w>100&&canvas.h>100,'3D canvas resolution too small');
  assert.ok(canvas.rect.width>0&&canvas.rect.height>0,'3D canvas not visible');
  assert.ok(canvas.webgl,'WebGL failed to initialize');
- await page.waitForFunction(()=>document.querySelector('#message')?.textContent.includes('TOUCHDOWN'),null,{timeout:45000});
+ await page.waitForFunction(()=>window.__SHADOW_TOUCHDOWN__===true,null,{timeout:20000});
  await page.locator('#prone').evaluate(el=>el.click());
  assert.equal(await page.locator('#prone').innerText(),'GET UP');
  await page.locator('#prone').evaluate(el=>el.click());
