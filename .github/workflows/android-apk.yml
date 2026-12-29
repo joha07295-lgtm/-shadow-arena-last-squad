@@ -26,16 +26,25 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Touhid-HZ/shooter-asset-library
-          ref: main
+          ref: 1009454e3be1490de7e25a14191a3f3248b06a6d
           path: vendor/shooter-asset-library
           persist-credentials: false
-      - name: Bundle offline 3D character asset
+      - name: Bundle offline 3D character and arena assets
         run: |
-          mkdir -p public/assets/characters
+          mkdir -p public/assets/characters public/assets/arena
           cp vendor/shooter-asset-library/assets/characters/q-toonshooter-character-soldier.glb public/assets/characters/shadow-soldier.glb
           cp vendor/shooter-asset-library/LICENSE public/assets/characters/ASSET-LICENSE.txt
+          cp vendor/shooter-asset-library/assets/buildings/k-city-commercial-building-a.glb public/assets/arena/building-commercial-a.glb
+          cp vendor/shooter-asset-library/assets/buildings/k-city-commercial-building-b.glb public/assets/arena/building-commercial-b.glb
+          cp vendor/shooter-asset-library/assets/buildings/k-city-industrial-building-a.glb public/assets/arena/building-industrial-a.glb
+          cp vendor/shooter-asset-library/assets/buildings/k-city-industrial-building-b.glb public/assets/arena/building-industrial-b.glb
+          cp vendor/shooter-asset-library/assets/buildings/k-city-roads-road-crossroad.glb public/assets/arena/road-crossroad.glb
+          cp vendor/shooter-asset-library/assets/buildings/k-city-roads-road-straight.glb public/assets/arena/road-straight.glb
+          cp vendor/shooter-asset-library/LICENSE public/assets/arena/ASSET-LICENSE.txt
           test -s public/assets/characters/shadow-soldier.glb
-          ls -lh public/assets/characters/
+          test -s public/assets/arena/building-commercial-a.glb
+          test -s public/assets/arena/road-crossroad.glb
+          ls -lh public/assets/characters/ public/assets/arena/
       - name: Run source and control smoke tests
         run: npm test
       - name: Install Chromium for browser tests
