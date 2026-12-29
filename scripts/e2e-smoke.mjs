@@ -45,6 +45,8 @@ try{
  assert.ok(hud.w>0&&hud.w<=hud.vw,'HUD tray overflows screen width');
  assert.ok(hud.h>0&&hud.h<hud.vh*.5,'HUD tray covers too much screen');
  assert.ok(hud.scroll,'HUD tray is not scrollable');
+ await page.locator('#jump').click();
+ assert.match(await page.locator('#message').innerText(),/JUMP — CLEAR THE LOW COVER/,'Jump action did not activate');
  await mkdir('test-results',{recursive:true});
  await page.screenshot({path:'test-results/shadow-arena-mobile.png',fullPage:true});
  await sleep(1800);
