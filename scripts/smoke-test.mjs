@@ -45,3 +45,9 @@ console.log('PASS: JavaScript syntax');
 console.log('PASS: ' + queriedIds.size + ' DOM references resolve');
 console.log('PASS: ' + staticButtons.length + ' static HUD buttons are referenced');
 console.log('PASS: key controls and scrollable mobile HUD are present');
+
+// CC0 character asset integration is bundled locally for offline Android play.
+assert.match(source,/GLTFLoader/);
+assert.match(source,/cloneSkeleton/);
+assert.match(source,/shadow-soldier\.glb/);
+assert.match(source,/characterMixers\.update|mixer\.update\(dt\)/);
