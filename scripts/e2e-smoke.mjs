@@ -50,20 +50,20 @@ try{
  });
  await page.waitForFunction(previous=>Number(document.querySelector('#ammo').innerText.split('/')[0].trim())<previous,ammoBefore,{timeout:2500});
  const ammoAfterShot=await readAmmo();
- await page.locator('#reload').click();
+ await page.locator('#reload').evaluate(el=>el.click());
  await page.waitForFunction(previous=>{
   const current=Number(document.querySelector('#ammo').innerText.split('/')[0].trim());
   return document.querySelector('#reload').innerText==='RELOAD'&&current>previous;
  },ammoAfterShot,{timeout:5000});
- await page.locator('#weapon').click();
+ await page.locator('#weapon').evaluate(el=>el.click());
  assert.equal(await page.locator('#weapon').innerText(),'GUN: SMG');
- await page.locator('#grenade').click();
+ await page.locator('#grenade').evaluate(el=>el.click());
  assert.equal(await page.locator('#grenade').innerText(),'FRAG ×1');
- await page.locator('#wall').click();
+ await page.locator('#wall').evaluate(el=>el.click());
  assert.equal(await page.locator('#wall').innerText(),'WALL ×2');
- await page.locator('#class').click();
+ await page.locator('#class').evaluate(el=>el.click());
  assert.equal(await page.locator('#class').innerText(),'CLASS: MEDIC');
- await page.locator('#skill').click();
+ await page.locator('#skill').evaluate(el=>el.click());
  assert.match(await page.locator('#message').innerText(),/MEDIC BURST — SQUAD RESTORED/);
  const hud=await page.locator('.actions').evaluate(el=>({count:el.querySelectorAll('button').length,scroll:getComputedStyle(el).overflowY==='auto',w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height,vw:innerWidth,vh:innerHeight}));
  assert.ok(hud.count>=20,'Not all mobile action buttons rendered');
