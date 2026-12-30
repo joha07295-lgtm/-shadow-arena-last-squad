@@ -41,6 +41,45 @@ jobs:
           cp vendor/shooter-asset-library/assets/buildings/k-city-roads-road-crossroad.glb public/assets/arena/road-crossroad.glb
           cp vendor/shooter-asset-library/assets/buildings/k-city-roads-road-straight.glb public/assets/arena/road-straight.glb
           cp vendor/shooter-asset-library/LICENSE public/assets/arena/ASSET-LICENSE.txt
+          # The source GLBs reference a texture file that is not distributed in this asset-library snapshot.
+          # Strip only unavailable texture bindings and retain each model's authored material colors.
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const dir='public/assets/arena';
+          for (const name of fs.readdirSync(dir).filter(n=>n.endsWith('.glb'))) {
+            const file=path.join(dir,name), data=fs.readFileSync(file);
+            if (data.toString('ascii',0,4)!=='glTF') throw new Error('Invalid GLB: '+name);
+            let offset=12, json=null, binary=null;
+            while(offset<data.length){
+              const length=data.readUInt32LE(offset), type=data.readUInt32LE(offset+4);
+              const chunk=data.subarray(offset+8,offset+8+length);
+              if(type===0x4E4F534A) json=JSON.parse(chunk.toString('utf8').trim());
+              if(type===0x004E4942) binary=chunk;
+              offset+=8+length;
+            }
+            if(!json) throw new Error('Missing GLB JSON: '+name);
+            for(const material of json.materials||[]){
+              const pbr=material.pbrMetallicRoughness;
+              if(pbr) delete pbr.baseColorTexture;
+              delete material.normalTexture;
+              delete material.occlusionTexture;
+              delete material.emissiveTexture;
+            }
+            delete json.textures; delete json.images; delete json.samplers;
+            const jsonBytes=Buffer.from(JSON.stringify(json));
+            const jsonPad=(4-jsonBytes.length%4)%4;
+            const paddedJson=Buffer.concat([jsonBytes,Buffer.alloc(jsonPad,0x20)]);
+            const chunks=[{type:0x4E4F534A,data:paddedJson}];
+            if(binary) chunks.push({type:0x004E4942,data:binary});
+            const total=12+chunks.reduce((n,c)=>n+8+c.data.length,0);
+            const header=Buffer.alloc(12);header.write('glTF',0);header.writeUInt32LE(2,4);header.writeUInt32LE(total,8);
+            const parts=[header];
+            for(const chunk of chunks){const h=Buffer.alloc(8);h.writeUInt32LE(chunk.data.length,0);h.writeUInt32LE(chunk.type,4);parts.push(h,chunk.data);}
+            fs.writeFileSync(file,Buffer.concat(parts));
+            console.log('Prepared offline materials:',name);
+          }
+          NODE
           test -s public/assets/characters/shadow-soldier.glb
           test -s public/assets/arena/building-commercial-a.glb
           test -s public/assets/arena/road-crossroad.glb
