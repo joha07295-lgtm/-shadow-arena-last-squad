@@ -41,6 +41,30 @@ try{
  assert.equal(await page.locator('#adsButton').innerText(),'EXIT SCOPE');
  await page.locator('#adsButton').evaluate(el=>el.click());
  assert.equal(await page.locator('#adsButton').innerText(),'AIM / SCOPE');
+ // Exercise live combat controls, not only their presence in the HUD.
+ const readAmmo=async()=>Number((await page.locator('#ammo').innerText()).split('/')[0].trim());
+ const ammoBefore=await readAmmo();
+ await page.locator('#fire').evaluate(el=>{
+  el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:71,pointerType:'touch'}));
+  el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:71,pointerType:'touch'}));
+ });
+ await page.waitForFunction(previous=>Number(document.querySelector('#ammo').innerText.split('/')[0].trim())<previous,ammoBefore,{timeout:2500});
+ const ammoAfterShot=await readAmmo();
+ await page.locator('#reload').click();
+ await page.waitForFunction(previous=>{
+  const current=Number(document.querySelector('#ammo').innerText.split('/')[0].trim());
+  return document.querySelector('#reload').innerText==='RELOAD'&&current>previous;
+ },ammoAfterShot,{timeout:5000});
+ await page.locator('#weapon').click();
+ assert.equal(await page.locator('#weapon').innerText(),'GUN: SMG');
+ await page.locator('#grenade').click();
+ assert.equal(await page.locator('#grenade').innerText(),'FRAG ×1');
+ await page.locator('#wall').click();
+ assert.equal(await page.locator('#wall').innerText(),'WALL ×2');
+ await page.locator('#class').click();
+ assert.equal(await page.locator('#class').innerText(),'CLASS: MEDIC');
+ await page.locator('#skill').click();
+ assert.match(await page.locator('#message').innerText(),/MEDIC BURST — SQUAD RESTORED/);
  const hud=await page.locator('.actions').evaluate(el=>({count:el.querySelectorAll('button').length,scroll:getComputedStyle(el).overflowY==='auto',w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height,vw:innerWidth,vh:innerHeight}));
  assert.ok(hud.count>=20,'Not all mobile action buttons rendered');
  assert.ok(hud.w>0&&hud.w<=hud.vw,'HUD tray overflows screen width');
@@ -63,6 +87,7 @@ try{
  console.log('PASS: mobile lobby, outfit and loadout selection');
  console.log('PASS: deploy, WebGL canvas '+canvas.w+'x'+canvas.h+', parachute touchdown');
  console.log('PASS: prone and ADS controls');
+ console.log('PASS: firing, reload, weapon swap, grenade, barrier and medic skill actions');
  console.log('PASS: '+hud.count+' HUD buttons, mobile sizing and scrolling');
  console.log('PASS: desktop lobby responsiveness and no uncaught JS errors');
 }catch(e){console.error(e);console.error('BROWSER DIAGNOSTICS:',errors);if(page){try{await mkdir('test-results',{recursive:true});await page.screenshot({path:'test-results/shadow-arena-failure.png',fullPage:true});console.error('PAGE BODY:',(await page.locator('body').innerText()).slice(0,3000));}catch{}}process.exitCode=1;}
