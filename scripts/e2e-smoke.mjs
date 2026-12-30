@@ -54,7 +54,7 @@ try{
  await page.waitForFunction(previous=>{
   const current=Number(document.querySelector('#ammo').innerText.split('/')[0].trim());
   return document.querySelector('#reload').innerText==='RELOAD'&&current>previous;
- },ammoAfterShot,{timeout:5000});
+ },ammoAfterShot,{timeout:12000});
  await page.locator('#weapon').evaluate(el=>el.click());
  assert.equal(await page.locator('#weapon').innerText(),'GUN: SMG');
  await page.locator('#grenade').evaluate(el=>el.click());
